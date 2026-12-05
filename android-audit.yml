@@ -1,0 +1,38 @@
+name: Android ARM64 compatibility audit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/android-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retrieve upstream source
+        run: git clone --branch v0.9.0 --depth 1 --recurse-submodules https://github.com/Snaity-CORE/pe2-pc-port.git upstream
+      - name: Install Rust target
+        run: rustup target add aarch64-linux-android
+      - name: Inspect architecture dependencies
+        run: |
+          cd upstream
+          mkdir -p ../reports
+          git rev-parse HEAD > ../reports/upstream-commit.txt
+          git submodule status >> ../reports/upstream-commit.txt
+          grep -RInE 'VirtualAlloc|VirtualProtect|SuspendThread|ResumeThread|windows_sys|iced_x86|alternatename|i686|mno-sse|target_arch.*x86' crates port tools .cargo > ../reports/platform-dependencies.txt || true
+      - name: Attempt Android cargo check
+        shell: bash
+        run: |
+          cd upstream
+          set +e
+          cargo check -p pe2-host --target aarch64-linux-android > ../reports/cargo-check.txt 2>&1
+          result=$?
+          echo "$result" > ../reports/cargo-exit-code.txt
+          cat ../reports/cargo-check.txt
+          exit "$result"
+      - name: Upload diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-compatibility-report
+          path: reports/
