@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   audit:
-    runs-on: ubuntu-latest
+      runs-on: ubuntu-24.04
     steps:
       - name: Retrieve upstream source
         run: git clone --branch v0.9.0 --depth 1 --recurse-submodules https://github.com/Snaity-CORE/pe2-pc-port.git upstream
