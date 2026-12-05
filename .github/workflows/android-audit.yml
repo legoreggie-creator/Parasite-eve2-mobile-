@@ -25,7 +25,7 @@ jobs:
         run: |
           cd upstream
           set +e
-          cargo check -p pe2-host --target aarch64-linux-android > ../reports/cargo-check.txt 2>&1
+          cargo check -p pe2-host --target aarch64-linux-android --features winit/android-native-activity > ../reports/cargo-check.txt 2>&1
           result=$?
           echo "$result" > ../reports/cargo-exit-code.txt
           cat ../reports/cargo-check.txt
